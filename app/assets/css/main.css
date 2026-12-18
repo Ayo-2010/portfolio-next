@@ -1,0 +1,854 @@
+@import "tailwindcss";
+
+/* Self-hosted Geist (variable, latin subset). Serving the font from the same
+   origin removes a third-party request from the critical path. */
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/geist-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/geist-mono-latin.woff2") format("woff2");
+}
+
+@theme {
+  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+
+/* ---------------------------------------------------------------
+   Design tokens
+   --------------------------------------------------------------- */
+:root {
+  color-scheme: light;
+
+  /* Electric Blueprint — cool neutral ground, violet work/links, cyan writing,
+     coral for calls to action, amber used sparingly. */
+  --bg: #fafafd;
+  --bg-elevated: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f2f1fb;
+  --ink: #12112b;
+  --ink-soft: #34324f;
+  --muted: #575672;
+  --muted-2: #5f5e79;
+  --line: #e4e2f0;
+  --line-strong: #cfcbe3;
+
+  --accent: #5b53fb;
+  --accent-deep: #443cd4;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(91, 83, 251, 0.09);
+  --accent-line: rgba(91, 83, 251, 0.34);
+
+  --violet: #5b53fb;
+  --cyan: #00b4d8;
+  --cyan-ink: #006b85;
+  --coral: #ff6b4a;
+  --coral-ink: #b2351a;
+  --coral-fill-ink: #1b0f26;
+  --amber: #ffb224;
+  --amber-ink: #805300;
+
+  /* Tinted surfaces */
+  --lavender: #efedff;
+  --aqua: #e4f6fa;
+  --blush: #fff0ea;
+  --butter: #fff6df;
+
+  /* Form + status feedback */
+  --danger: #b3261e;
+
+  --grid-line: rgba(18, 17, 43, 0.06);
+  --shadow-sm: 0 1px 2px rgba(18, 17, 43, 0.05);
+  --shadow-md: 0 18px 40px -24px rgba(46, 38, 140, 0.3);
+  --shadow-lg: 0 40px 80px -44px rgba(34, 28, 120, 0.38);
+  --shadow-accent: 0 18px 38px -20px rgba(91, 83, 251, 0.6);
+
+  --shell: 1240px;
+  --gutter: clamp(20px, 5vw, 64px);
+  --radius-sm: 8px;
+  --radius: 14px;
+  --radius-lg: 22px;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #0b0b14;
+  --bg-elevated: #10101c;
+  --surface: #131322;
+  --surface-2: #1b1a2e;
+  --ink: #f4f3ff;
+  --ink-soft: #d4d2ea;
+  --muted: #a8a5c5;
+  --muted-2: #918eb3;
+  --line: #25233b;
+  --line-strong: #393658;
+
+  --accent: #918aff;
+  --accent-deep: #b6b0ff;
+  --accent-ink: #0b0b14;
+  --accent-soft: rgba(145, 138, 255, 0.14);
+  --accent-line: rgba(145, 138, 255, 0.42);
+
+  --violet: #918aff;
+  --cyan: #3ccdea;
+  --cyan-ink: #6fe0f5;
+  --coral: #ff7c5f;
+  --coral-ink: #ffa08a;
+  --coral-fill-ink: #1b0f26;
+  --amber: #ffb224;
+  --amber-ink: #ffc966;
+
+  --lavender: #16142f;
+  --aqua: #0b2029;
+  --blush: #261614;
+  --butter: #221a0d;
+
+  --danger: #ff9c8a;
+
+  --grid-line: rgba(244, 243, 255, 0.06);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 18px 40px -24px rgba(0, 0, 0, 0.75);
+  --shadow-lg: 0 40px 90px -44px rgba(0, 0, 0, 0.85);
+  --shadow-accent: 0 20px 46px -22px rgba(91, 83, 251, 0.55);
+}
+
+/* ---------------------------------------------------------------
+   Tones — one accent family per block. --tone is for dots, bars and
+   decoration; --tone-ink is the AA-safe text colour.
+   --------------------------------------------------------------- */
+.tone-violet {
+  --tone: #5b53fb;
+  --tone-ink: #453dd0;
+  --tone-soft: #efedff;
+  --tone-line: rgba(91, 83, 251, 0.26);
+  --tone-wash: #f2f0ff;
+  --tone-glow: rgba(91, 83, 251, 0.16);
+  --tone-shadow: rgba(58, 48, 200, 0.36);
+}
+
+.tone-cyan {
+  --tone: #00a8c8;
+  --tone-ink: #005f78;
+  --tone-soft: #e1f5fa;
+  --tone-line: rgba(0, 150, 180, 0.3);
+  --tone-wash: #e9f7fa;
+  --tone-glow: rgba(0, 180, 216, 0.16);
+  --tone-shadow: rgba(0, 122, 150, 0.32);
+}
+
+.tone-coral {
+  --tone: #ff6b4a;
+  --tone-ink: #a8321a;
+  --tone-soft: #ffeae3;
+  --tone-line: rgba(255, 107, 74, 0.32);
+  --tone-wash: #fff2ec;
+  --tone-glow: rgba(255, 107, 74, 0.15);
+  --tone-shadow: rgba(190, 62, 34, 0.3);
+}
+
+.tone-amber {
+  --tone: #f5a30a;
+  --tone-ink: #7a4f00;
+  --tone-soft: #fff2d3;
+  --tone-line: rgba(226, 150, 0, 0.34);
+  --tone-wash: #fff7e4;
+  --tone-glow: rgba(255, 178, 36, 0.2);
+  --tone-shadow: rgba(170, 108, 0, 0.3);
+}
+
+[data-theme="dark"] .tone-violet {
+  --tone: #8f88ff;
+  --tone-ink: #c0bbff;
+  --tone-soft: #191637;
+  --tone-line: rgba(143, 136, 255, 0.38);
+  --tone-wash: #131129;
+  --tone-glow: rgba(108, 99, 255, 0.22);
+  --tone-shadow: rgba(0, 0, 0, 0.6);
+}
+
+[data-theme="dark"] .tone-cyan {
+  --tone: #2bc7e6;
+  --tone-ink: #7de3f7;
+  --tone-soft: #0b2029;
+  --tone-line: rgba(43, 199, 230, 0.36);
+  --tone-wash: #0c1c26;
+  --tone-glow: rgba(0, 180, 216, 0.16);
+  --tone-shadow: rgba(0, 0, 0, 0.6);
+}
+
+[data-theme="dark"] .tone-coral {
+  --tone: #ff7c5f;
+  --tone-ink: #ffad99;
+  --tone-soft: #261614;
+  --tone-line: rgba(255, 124, 95, 0.38);
+  --tone-wash: #1e1213;
+  --tone-glow: rgba(255, 107, 74, 0.16);
+  --tone-shadow: rgba(0, 0, 0, 0.6);
+}
+
+[data-theme="dark"] .tone-amber {
+  --tone: #ffb224;
+  --tone-ink: #ffd27a;
+  --tone-soft: #221a0d;
+  --tone-line: rgba(255, 178, 36, 0.36);
+  --tone-wash: #1b150c;
+  --tone-glow: rgba(255, 178, 36, 0.13);
+  --tone-shadow: rgba(0, 0, 0, 0.6);
+}
+
+/* ---------------------------------------------------------------
+   Base
+   --------------------------------------------------------------- */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 96px;
+    -webkit-text-size-adjust: 100%;
+    background-color: var(--bg);
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.62;
+    font-weight: 400;
+    letter-spacing: -0.006em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    body {
+      transition: background-color 0.3s var(--ease-out), color 0.3s var(--ease-out);
+    }
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1.06;
+    text-wrap: balance;
+    margin: 0;
+  }
+
+  p {
+    margin: 0;
+    text-wrap: pretty;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  button {
+    font: inherit;
+    color: inherit;
+  }
+
+  img,
+  svg {
+    display: block;
+    max-width: 100%;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 11px;
+    height: 11px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--bg);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--line-strong);
+    border: 3px solid var(--bg);
+    border-radius: 999px;
+  }
+}
+
+/* ---------------------------------------------------------------
+   Layout primitives
+   --------------------------------------------------------------- */
+.shell {
+  width: 100%;
+  max-width: var(--shell);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.section {
+  position: relative;
+  padding-block: clamp(64px, 9vw, 128px);
+}
+
+.section--tight {
+  padding-block: clamp(48px, 6vw, 80px);
+}
+
+.rule {
+  height: 1px;
+  width: 100%;
+  background: var(--line);
+}
+
+/* ---------------------------------------------------------------
+   Typography helpers
+   --------------------------------------------------------------- */
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-feature-settings: "ss01" 1;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.display {
+  font-size: clamp(2.5rem, 6.6vw, 4.75rem);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 0.98;
+}
+
+.h2 {
+  font-size: clamp(1.75rem, 3.6vw, 2.75rem);
+  font-weight: 500;
+  letter-spacing: -0.038em;
+  line-height: 1.04;
+}
+
+.lede {
+  font-size: clamp(1rem, 1.4vw, 1.125rem);
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+.text-soft {
+  color: var(--muted);
+}
+
+.accent {
+  color: var(--accent);
+}
+
+/* Full-bleed tinted band that follows the current tone context. */
+.tone-band {
+  background: var(--tone-wash);
+  border-block: 1px solid var(--tone-line);
+}
+
+/* ---------------------------------------------------------------
+   Buttons & chips
+   --------------------------------------------------------------- */
+.btn {
+  --btn-bg: var(--accent);
+  --btn-bg-hover: var(--accent-deep);
+  --btn-ink: var(--accent-ink);
+  --btn-shadow: var(--shadow-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.78rem 1.3rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: var(--btn-bg);
+  color: var(--btn-ink);
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.25s var(--ease-out), background-color 0.2s, border-color 0.2s, color 0.2s,
+    box-shadow 0.25s var(--ease-out);
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+  background: var(--btn-bg-hover);
+  box-shadow: var(--btn-shadow);
+}
+
+.btn:active {
+  transform: translateY(0);
+}
+
+.btn .btn-arrow {
+  transition: transform 0.25s var(--ease-out);
+}
+
+.btn:hover .btn-arrow {
+  transform: translate(2px, -2px);
+}
+
+.btn--ghost {
+  --btn-bg: transparent;
+  --btn-bg-hover: var(--accent-soft);
+  --btn-ink: var(--ink);
+  border-color: var(--line-strong);
+}
+
+.btn--ghost:hover {
+  border-color: var(--accent);
+  color: var(--accent-deep);
+  box-shadow: none;
+}
+
+.btn--accent {
+  --btn-bg: var(--accent);
+  --btn-bg-hover: var(--accent-deep);
+  --btn-ink: var(--accent-ink);
+}
+
+.btn--coral {
+  --btn-bg: var(--coral);
+  --btn-bg-hover: #ff7f63;
+  --btn-ink: var(--coral-fill-ink);
+  --btn-shadow: 0 18px 34px -16px rgba(180, 58, 26, 0.6);
+}
+
+.btn--ink {
+  --btn-bg: #21101c;
+  --btn-bg-hover: #37192b;
+  --btn-ink: #fff7f3;
+  --btn-shadow: 0 18px 34px -18px rgba(20, 6, 16, 0.55);
+}
+
+.btn[disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--chip-line, var(--line));
+  border-radius: 999px;
+  background: var(--chip-bg, transparent);
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--chip-ink, var(--muted));
+  white-space: nowrap;
+}
+
+/* Inside a tone context, chips pick up that tone's tint. */
+.tone-violet .chip,
+.tone-cyan .chip,
+.tone-coral .chip,
+.tone-amber .chip {
+  --chip-bg: var(--tone-soft);
+  --chip-line: var(--tone-line);
+  --chip-ink: var(--tone-ink);
+}
+
+/* Animated underline for inline links */
+.link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--ink);
+  padding-bottom: 2px;
+}
+
+.link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 1px;
+  width: 100%;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.35s var(--ease-out);
+}
+
+.link:hover::after,
+.link:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* ---------------------------------------------------------------
+   Signature motifs — blueprint grid, circuits, coordinates
+   --------------------------------------------------------------- */
+.blueprint {
+  position: relative;
+  isolation: isolate;
+}
+
+.blueprint::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(120% 80% at 50% 0%, #000 0%, transparent 78%);
+  -webkit-mask-image: radial-gradient(120% 80% at 50% 0%, #000 0%, transparent 78%);
+}
+
+.circuit {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--line-strong);
+  flex: 1 1 auto;
+  min-width: 2rem;
+}
+
+.circuit svg {
+  width: 100%;
+  height: 10px;
+  overflow: visible;
+}
+
+/* ---------------------------------------------------------------
+   Motion
+   --------------------------------------------------------------- */
+html.has-motion [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 20px, 0);
+  will-change: opacity, transform;
+}
+
+html.has-motion [data-reveal="fade"] {
+  transform: none;
+}
+
+html.has-motion [data-line] > span {
+  display: block;
+  transform: translate3d(0, 110%, 0);
+}
+
+html.has-motion [data-line] {
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+/* Home hero entrance. These live here rather than in the scoped SFC because
+   scoped :global() selectors do not compile reliably for descendant targeting. */
+@keyframes heroLineUp {
+  from {
+    transform: translate3d(0, 110%, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes heroFadeUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+html.has-motion .home-hero .hero-title [data-line] > span {
+  animation: heroLineUp 0.95s var(--ease-out) both;
+  animation-delay: calc(var(--i) * 90ms + 80ms);
+}
+
+html.has-motion .home-hero .hero-fade {
+  animation: heroFadeUp 0.85s var(--ease-out) both;
+  animation-delay: var(--d, 0.3s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  [data-reveal],
+  [data-line] > span {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 1000;
+  transform: translateY(-160%);
+  background: var(--ink);
+  color: var(--bg);
+  padding: 0.65rem 1rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  transition: transform 0.25s var(--ease-out);
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+/* ---------------------------------------------------------------
+   Route transitions
+   --------------------------------------------------------------- */
+.page-enter-active,
+.page-leave-active {
+  transition: opacity 0.28s var(--ease-out), transform 0.28s var(--ease-out);
+}
+
+.page-enter-from {
+  opacity: 0;
+  transform: translate3d(0, 10px, 0);
+}
+
+.page-leave-to {
+  opacity: 0;
+  transform: translate3d(0, -6px, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter-active,
+  .page-leave-active {
+    transition: opacity 0.15s linear;
+  }
+
+  .page-enter-from,
+  .page-leave-to {
+    transform: none;
+  }
+}
+
+/* ---------------------------------------------------------------
+   Long-form prose (essays)
+   --------------------------------------------------------------- */
+.prose {
+  font-size: 1.0625rem;
+  line-height: 1.78;
+  color: var(--ink-soft);
+  max-width: 68ch;
+}
+
+.prose > * + * {
+  margin-top: 1.15rem;
+}
+
+.prose h2 {
+  margin-top: 3rem;
+  margin-bottom: 0.5rem;
+  font-size: clamp(1.375rem, 2.4vw, 1.75rem);
+  font-weight: 500;
+  letter-spacing: -0.032em;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.prose h3 {
+  margin-top: 2rem;
+  margin-bottom: 0.35rem;
+  font-size: 1.125rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.prose p {
+  margin: 0;
+}
+
+.prose ul,
+.prose ol {
+  margin: 1.1rem 0;
+  padding-left: 1.25rem;
+}
+
+.prose li {
+  padding-left: 0.25rem;
+}
+
+.prose li + li {
+  margin-top: 0.5rem;
+}
+
+.prose li::marker {
+  color: var(--cyan-ink);
+}
+
+.prose strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.prose a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--cyan) 65%, transparent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.2s, color 0.2s;
+}
+
+.prose a:hover {
+  color: var(--accent-deep);
+  text-decoration-color: var(--accent);
+}
+
+.prose blockquote {
+  margin: 1.75rem 0;
+  padding: 0.9rem 1.15rem;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 12px 12px 0;
+  background: var(--lavender);
+  color: var(--ink);
+  font-size: 1.0625rem;
+}
+
+.prose code {
+  font-family: var(--font-mono);
+  font-size: 0.82em;
+  padding: 0.1em 0.35em;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.prose pre {
+  margin: 1.5rem 0;
+  padding: 1rem 1.1rem;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--cyan);
+  border-radius: 10px;
+  background: var(--surface-2);
+  line-height: 1.7;
+}
+
+.prose pre code {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+}
+
+.prose hr {
+  margin: 2.5rem 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.prose table {
+  width: 100%;
+  margin: 1.5rem 0;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+.prose th,
+.prose td {
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.prose th {
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.anchor {
+  scroll-margin-top: 96px;
+}
+
+/* ---------------------------------------------------------------
+   Context-specific focus rings
+   Saturated blocks need a ring that contrasts with that block, not
+   with the page behind it.
+   --------------------------------------------------------------- */
+.home-hero :focus-visible,
+.site-footer :focus-visible,
+.site-header.is-over-hero :focus-visible {
+  outline-color: #ffd166;
+}
+
+.cta :focus-visible {
+  outline-color: #21101c;
+}

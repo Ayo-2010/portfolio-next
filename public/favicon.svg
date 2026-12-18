@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Abdullah Abdulwahab">
+  <rect width="64" height="64" rx="14" fill="#171717"/>
+  <path d="M14 46 25.5 18h4L41 46h-5.6l-2.4-6.4h-11L19.6 46H14Zm9.8-11h7.9l-3.9-10.6L23.8 35Z" fill="#FAFAF8"/>
+  <path d="M37 46 45 27h4.2L57 46h-4.6l-1.6-4.3h-7.4L41.8 46H37Zm6.8-7.7h5.2l-2.6-7-2.6 7Z" fill="#FAFAF8" opacity="0.55"/>
+  <rect x="46" y="14" width="6" height="6" rx="1.5" fill="#8B83FF"/>
+</svg>

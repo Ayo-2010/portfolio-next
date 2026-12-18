@@ -1,0 +1,521 @@
+export interface Post {
+  slug: string
+  title: string
+  excerpt: string
+  category: string
+  date: string
+  readingTime: string
+  /** Plain-text description of the cover diagram, used where the cover carries meaning. */
+  coverAlt: string
+  body: string
+  featured?: boolean
+}
+
+export const posts: Post[] = [
+  {
+    slug: 'design-systems-second-redesign',
+    title: 'Design systems that survive the second redesign',
+    excerpt:
+      'The first redesign is a style refresh. The second is an audit of every decision you never wrote down.',
+    category: 'Engineering',
+    date: '2026-11-18',
+    readingTime: '8 min read',
+    featured: true,
+    coverAlt:
+      'Diagram of three token layers: primitive values such as blue-500 feeding semantic tokens such as --color-accent, which in turn feed components like Button, Card and Input.',
+    body: `Most design systems are judged on how they look in the first release. That is the easy test. The harder test arrives eighteen months later, when the brand changes, a new product team joins, and someone asks why the spacing scale has four values between 12px and 20px.
+
+A system that survives that conversation is not the one with the most components. It is the one where the decisions behind the components are still legible.
+
+## The second redesign is an audit
+
+The first redesign replaces visuals. The second redesign asks questions:
+
+- Which components are actually used, and by whom?
+- Which tokens are aliases of aliases?
+- Why does this card have a \`shadow\` prop when every card looks the same?
+- Who is allowed to add a new spacing value?
+
+If those questions have no written answer, the redesign becomes archaeology. The team rebuilds the system by inference, and the same ambiguity returns in the next cycle.
+
+## Name tokens by role, not by value
+
+The fastest way to make a token set rot is to name it after what it currently looks like.
+
+\`\`\`
+--blue-500: #635bff;
+--space-16: 16px;
+\`\`\`
+
+Those names are facts about the present. The moment the brand shifts or the scale changes, every name becomes a lie — or worse, a permanent exception.
+
+Role-based names describe intent:
+
+\`\`\`
+--color-accent: #635bff;
+--color-text-muted: #737373;
+--space-inline-md: 1rem;
+--radius-control: 999px;
+\`\`\`
+
+Now the value can change without a migration. A component asks for "muted text", not for "grey 500". When dark mode arrives, only the token values change; the component contract stays intact.
+
+The practical rule: if a token name contains a number that describes its own value, it is probably a primitive, not a decision. Keep a primitive layer if you need one, but do not let product code consume it directly.
+
+## Build the component API for the second consumer
+
+The first consumer of a component is usually the page it was designed for. The second consumer is the one that exposes whether the API is honest.
+
+A button with eleven boolean props is not flexible. It is a component that has absorbed every argument its authors did not want to have. The second consumer will add a twelfth, then a \`variant="special"\` escape hatch, and the system quietly becomes a collection of one-offs with a shared import path.
+
+A calmer API tends to have three parts:
+
+1. A small number of semantic variants — primary, secondary, quiet.
+2. Slots for content that genuinely varies.
+3. Composition for everything else.
+
+If a new requirement cannot be expressed without a new boolean, that is a design conversation, not a prop.
+
+## Separate primitives from patterns
+
+Primitives are stable: a stack, a grid, a surface, a type style. Patterns are contextual: a pricing card, a project tile, a settings row. Mixing them in one folder hides an important difference in lifespan.
+
+Patterns should be allowed to die. A pricing card that only one page uses should live near that page, not in the global component library. Primitives should be boring and rarely change. When a pattern is adopted by a second product, it earns promotion.
+
+This distinction also limits the blast radius of a redesign. Changing a primitive is a system-wide decision; changing a pattern is a local one.
+
+## Document the decision, not the props
+
+Auto-generated prop tables document the shape of the code. They do not explain when to use a component, when not to, or what problem it solved.
+
+The documentation that survives a redesign answers four questions:
+
+- What is this for?
+- When should I not use it?
+- What does it depend on?
+- What replaced the thing it superseded?
+
+Short is fine. A paragraph and two examples beat a generated API dump nobody reads. If the answer to "when should I not use it?" is "never", the component is probably too generic to be useful.
+
+## Plan the deprecation before you need it
+
+Every system eventually needs to remove something. Teams that plan for it treat removal as a normal maintenance task. Teams that do not end up with three generations of the same card, all technically supported.
+
+A deprecation path needs three things: a replacement, a codemod or a clear manual instruction, and a date. Without a date, deprecation is a suggestion. With a date but no replacement, it is a threat.
+
+## A short checklist
+
+Before calling a design system finished, I want to be able to answer these without opening Figma:
+
+- Can a new page be built without inventing a colour, a spacing value or a font size?
+- Does every token name describe intent rather than appearance?
+- Does every component have a documented boundary?
+- Is there a clear rule for adding, promoting and removing components?
+- Can dark mode be enabled by swapping values only?
+
+If any answer is no, the system will survive the first launch and struggle with the second. The point of the work is not the first release. It is the third team that inherits it and can still move quickly.`
+  },
+  {
+    slug: 'focus-states-are-not-decoration',
+    title: 'Focus states are not decoration',
+    excerpt:
+      'Removing the outline is the smallest accessibility bug you can ship, and one of the most expensive to keep.',
+    category: 'Accessibility',
+    date: '2026-10-27',
+    readingTime: '6 min read',
+    featured: true,
+    coverAlt:
+      'Diagram of a Save changes button surrounded by a visible focus ring, with a Tab keycap and a row of button states highlighting focus.',
+    body: `Somewhere in almost every stylesheet there is a line like this:
+
+\`\`\`
+*:focus { outline: none; }
+\`\`\`
+
+It is usually added because the default ring looked wrong against a custom background. It is almost always the beginning of a keyboard accessibility problem.
+
+## The outline is not the bug
+
+The default focus ring is not beautiful. It is, however, a visible, high-contrast indication that the keyboard has moved. Removing it removes the only feedback a keyboard user has.
+
+The bug is not the ring. The bug is that the design did not include a focus state, so the browser's fallback became the design.
+
+A focus state is part of the component, in the same way hover and disabled are. If a button has three states, it has four.
+
+## Use :focus-visible, not :focus
+
+Mouse users do not need a ring on every click. Keyboard users need one on every Tab. \`:focus-visible\` gives you that distinction, and modern browser support is good enough to rely on.
+
+\`\`\`
+.button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+\`\`\`
+
+Keep a \`:focus\` fallback only if you are supporting a browser that does not understand \`:focus-visible\`. In practice, that fallback should show the ring rather than hide it.
+
+There is a second trap: never set \`outline: none\` and then rely on a \`box-shadow\` that is clipped by \`overflow: hidden\`. The ring exists in the CSS but not on the screen.
+
+## Contrast is part of the state
+
+A focus ring that is technically present but visually lost is not a focus state. The indicator needs enough contrast against both the component and the page behind it.
+
+This matters most in dark interfaces. A 1px dark blue ring on a near-black surface is invisible. Either use a light ring with a dark offset, or place a solid offset ring around the element so it separates from its background:
+
+\`\`\`
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--color-bg);
+}
+\`\`\`
+
+Now the ring reads on both light and dark surfaces without inventing a second visual language.
+
+## Custom widgets need real focus
+
+A div with a click handler is not a button. If it must behave like one, it needs a role, a tab stop and keyboard handlers for Enter and Space. Better: use the button.
+
+For composite widgets — tabs, menus, listboxes — the pattern is usually one tab stop for the group and arrow keys within it. That is roving tabindex or \`aria-activedescendant\`, not thirty tab stops in a row.
+
+The test is simple: unplug the mouse, open the page, and try to complete the primary task. If you get stuck, the widget is not finished.
+
+## Focus must not be obscured
+
+WCAG 2.2 added a requirement that the focused component is not entirely hidden by other content. Sticky headers, cookie banners and chat widgets are the usual offenders.
+
+Two fixes work in practice:
+
+- Add \`scroll-margin-top\` to focusable elements so anchor scrolling leaves room for the sticky header.
+- Keep fixed overlays out of the path of keyboard focus, or make them dismissible before they can cover a target.
+
+This is a layout problem, not an ARIA problem. No amount of \`aria-label\` will move a banner that sits on top of the element.
+
+## Skip links are still worth it
+
+A skip link is one line of markup and a small amount of CSS. It saves keyboard users from tabbing through the entire navigation on every page.
+
+\`\`\`
+<a class="skip-link" href="#main">Skip to content</a>
+\`\`\`
+
+Make sure it becomes visible on focus, points at a real \`id\`, and that the target is focusable — \`<main id="main" tabindex="-1">\` if necessary.
+
+## Test with the keyboard you ship
+
+Accessibility checklists are useful, but they are not a substitute for using the product without a mouse. Ten minutes of Tab, Shift+Tab, Enter, Escape and arrow keys will find more than an automated scan.
+
+A small working checklist:
+
+- Every interactive element is reachable by Tab.
+- Every focused element is visibly focused.
+- Focus order follows the visual order.
+- Escape closes overlays and returns focus to the trigger.
+- The skip link works on every page.
+- Focus rings remain visible in both themes and at 200% zoom.
+
+Focus states are not decoration. They are the difference between an interface that can be used and one that can only be looked at.`
+  },
+  {
+    slug: 'mechatronics-and-frontend-state',
+    title: 'What Mechatronics taught me about frontend state',
+    excerpt:
+      'A control loop and a component tree fail in surprisingly similar ways. Both punish copied state and hidden feedback.',
+    category: 'Craft',
+    date: '2026-09-30',
+    readingTime: '5 min read',
+    coverAlt:
+      'Diagram of a closed feedback loop connecting Input, State, View and Feedback around a single owner badge.',
+    body: `I am a 100-level Mechatronics Engineering student at FUTMinna. I am not a qualified engineer, and I am not going to pretend a first-year lab makes me one. But the way the course asks you to think about systems has changed how I write frontend code.
+
+The useful overlap is not hardware. It is feedback.
+
+## Every interface is a control loop
+
+A control system has a sensor, a controller, an actuator and a measured result. A frontend has a data source, a component tree, an interaction and a rendered result. In both cases, the system is only stable when the feedback is honest.
+
+The failure modes rhyme:
+
+- The sensor reports a stale value, so the controller acts on the past.
+- The controller keeps a private copy of the measurement, and the copy drifts.
+- The actuator moves, but nothing observes the result.
+- The system oscillates because it reacts to its own output.
+
+Most "state bugs" I have fixed are one of those four.
+
+## One source of truth is not a slogan
+
+In a lab, you do not keep two copies of a sensor reading and hope they agree. On the frontend, it is common to copy server data into local state "just for editing", then forget to reconcile after a failed save.
+
+The pattern that survives is boring: derive what can be derived, store what must be stored, and make the boundary explicit. A form has draft state because the user is editing it. A list has server state because someone else owns it. A total is derived because it is arithmetic.
+
+When the same fact lives in two places, one of them is already wrong; you just have not noticed yet.
+
+## Hysteresis is a UI feature
+
+In control systems, hysteresis prevents a system from flipping endlessly around a threshold. In interfaces, the same idea shows up as debounce, as a minimum display time for loading states, and as not closing a menu the instant the pointer leaves it by one pixel.
+
+A button that submits on every keystroke, a tooltip that flickers as the cursor moves, a filter that re-renders on each character — those are systems without hysteresis. The fix is rarely "make it faster". It is "decide when the state is allowed to change".
+
+## Failure modes deserve design time
+
+A lab report asks what happens when a sensor fails. A frontend review should ask the same:
+
+- What does this screen look like when the request fails?
+- What does it look like when the list is empty?
+- What happens if the user double-submits?
+- What if the content is three times longer than the mockup?
+- What if the network is slow but not dead?
+
+These are not edge cases. They are the normal operating conditions of a real product. A component that only handles the happy path is a prototype with a deployment pipeline.
+
+## Feedback must be observable
+
+A motor that moves without a sensor is open-loop. It might work, or it might be pushing against a wall while drawing current. An interface that submits without showing the result is the same: the user cannot tell whether the action worked.
+
+Optimistic UI is a legitimate technique, but it needs a visible reconciliation path. If the request fails, the interface has to say so and restore the previous state. Silent rollback is indistinguishable from a bug.
+
+## What I take from the course
+
+I am early in the programme, so the honest summary is this: it has made me more suspicious of hidden state and less impressed by complexity.
+
+The habits I carry into frontend work:
+
+- Name the inputs before writing the component.
+- Keep one owner for each fact.
+- Design the failure state before the success animation.
+- Make the result visible.
+- Prefer a stable system over a clever one.
+
+None of that requires a soldering iron. It requires the same question a control loop asks: what is actually happening, and how would I know?`
+  },
+  {
+    slug: 'nuxt-on-a-3g-connection',
+    title: 'Shipping a Nuxt site on a 3G connection',
+    excerpt:
+      'Performance work is not a build step at the end. It is a set of decisions about what you refuse to send.',
+    category: 'Performance',
+    date: '2026-08-12',
+    readingTime: '7 min read',
+    coverAlt:
+      'Diagram of a payload budget bar split into HTML, CSS, Fonts, JavaScript and deferred Images, with notes on two font families, lazy-loaded images and per-route JavaScript.',
+    body: `Most of my users are on phones, and many of those phones are not on fast, reliable connections. A portfolio or a business site that takes eight seconds to become usable is not premium, regardless of how it looks in a screenshot.
+
+This is the practical process I use on Nuxt projects to keep them honest on a throttled connection.
+
+## Start with a budget, not a score
+
+A Lighthouse score is a diagnosis, not a target. The target is a budget:
+
+- JavaScript shipped before interaction: under 150KB compressed for a content site.
+- Largest Contentful Paint: under 2.5s on a mid-range Android over fast 3G.
+- Cumulative Layout Shift: under 0.1.
+- Fonts: two families maximum, with \`display: swap\`.
+
+Write the budget down. Without one, every new dependency is "small" and the total is nobody's problem.
+
+## Fonts are the quiet tax
+
+Web fonts are often the largest thing on a text-heavy page. A single variable font can be 100KB or more, and a second family doubles it.
+
+What works for me:
+
+- One text family, one mono family, and nothing else.
+- Preconnect to the font host, and self-host the files when the project allows it.
+- Subset to the characters actually used, especially for display type.
+- Use \`font-display: swap\` and match the fallback metrics closely so the swap does not shift the layout.
+
+If a typeface cannot justify its weight, it does not ship. Personality is worth something; it is not worth a second of blank text on every visit.
+
+## Images are the other half
+
+Every project image should have:
+
+- A fixed aspect ratio on its container.
+- Responsive sources, not one 2400px file.
+- \`loading="lazy"\` below the fold, and eager only for the real LCP image.
+- Width and height attributes so the browser can reserve space.
+
+For screenshots specifically, a 1440px capture is not a delivery format. Serve a compressed, correctly sized version, and let the layout do the cropping.
+
+## JavaScript should be earned per route
+
+Nuxt makes it easy to ship a lot of JavaScript. It also gives you the tools to avoid it:
+
+- Keep heavy interactive widgets behind \`<ClientOnly>\` or a lazy component boundary.
+- Use route-level code splitting so the work index does not download the case-study layout.
+- Avoid animation libraries on pages that only need a fade. CSS transitions are free.
+- Check what a page actually imports before adding a dependency.
+
+A page that renders content should not need the JavaScript for a dashboard it does not contain.
+
+## Hydration is part of the cost
+
+Server-rendered HTML gets content on screen quickly. Hydration makes it interactive. Both matter, but they are not the same deadline.
+
+For content-led pages, I want the text readable before hydration finishes. That means:
+
+- No critical content behind a \`v-if\` that depends on client state.
+- No layout that reflows when the client takes over.
+- No theme flash: apply the stored theme in an inline head script before first paint.
+
+For interactive islands, hydrate deliberately and late. A contact form does not need to be interactive while the hero is still painting.
+
+## Measure under the conditions you claim
+
+I test with Chrome DevTools throttled to "Fast 3G" and 4x CPU slowdown, on a cold cache. Then I repeat on a real phone if one is available.
+
+A desktop Lighthouse run on a fast connection is a vanity metric. The question is what a person on a bus sees.
+
+The numbers I care about, in order:
+
+1. Can I read the headline before the page is interactive?
+2. Does anything jump while the fonts and images arrive?
+3. How long until the primary action works?
+4. What is the total transferred bytes for a first visit?
+
+## Cache what does not change
+
+Static assets should be immutable and cached. HTML should be revalidated. API responses that are expensive to produce should be cached at the edge, with a short stale window.
+
+On Nuxt, that usually means:
+
+- Long \`cache-control\` for hashed assets.
+- A sensible \`max-age\` and \`stale-while-revalidate\` for public JSON endpoints.
+- Server routes that degrade gracefully when a third-party API is slow or rate-limited.
+
+A page should not break because GitHub is having a bad minute. Fetch, cache, and fall back.
+
+## A short checklist
+
+- Budget written and enforced.
+- Two font families maximum, preconnected and swapped.
+- Fixed dimensions on every image and embed.
+- No page ships the JavaScript of another page.
+- Theme applied before first paint.
+- Third-party data cached with a fallback.
+- Tested on throttled mobile, cold cache.
+
+None of this is exotic. It is mostly restraint. The fastest site is the one that decided what not to send.`
+  },
+  {
+    slug: 'reading-a-design-handoff',
+    title: 'Reading a design handoff like an engineer',
+    excerpt:
+      'A handoff is not a picture of a screen. It is a set of claims about behaviour, and some of them are missing.',
+    category: 'Process',
+    date: '2026-07-21',
+    readingTime: '6 min read',
+    coverAlt:
+      'Diagram of a design mockup showing one default state, with three missing states — Loading, Empty and Error — listed beside it.',
+    body: `A Figma file usually shows the ideal state of a screen at one width with perfect content. The build has to handle the other states, the other widths and the content nobody wrote.
+
+Reading a handoff well is less about pixel inspection and more about finding the questions the design did not answer.
+
+## Read the flow before the frames
+
+Start with the order of screens, not the detail of the first one. What is the user trying to finish? Where can they leave? Where do they come back to?
+
+A frame in isolation can look correct and still be wrong in sequence. The classic example is a multi-step form where every step has a "continue" button but no visible way back, or a success screen with no route to the thing it just created.
+
+I write the flow as a list of states before writing any markup:
+
+1. Entry point
+2. Empty state
+3. Loading state
+4. Populated state
+5. Validation or error state
+6. Success state
+
+If the design only covers step four, the other five are mine to design, and they need agreement before implementation.
+
+## Hunt for the missing states
+
+The most expensive rework comes from states that were never drawn. The usual suspects:
+
+- **Empty** — first use, no data, no results after filtering.
+- **Loading** — what holds the layout while data arrives?
+- **Error** — request failed, permission denied, validation rejected.
+- **Long content** — a name with 60 characters, a description with three paragraphs.
+- **Partial data** — optional fields that are sometimes absent.
+- **Permission variants** — a read-only user, an expired session.
+
+I ask about these in writing. A short message listing the states and proposing defaults is usually enough. It is much cheaper than shipping a screen that collapses the first time a real record appears.
+
+## Interrogate the type and spacing system
+
+A design that uses fourteen font sizes and eleven spacing values is not a system yet. Before building, I check:
+
+- Is there a type scale, or one-off sizes?
+- Are spacing values on a consistent rhythm?
+- Do similar components share padding, radius and border treatment?
+- Are colours tokens or literals?
+
+If the answers are unclear, I propose a reduced scale and confirm it. Implementing an inconsistent system faithfully produces an inconsistent product; reducing it is part of the engineering work, not disobedience.
+
+## Build the data before the pixels
+
+For anything with real content, I define the data shape first: a project, a listing, a programme, a user. Then I build one component against representative data, including the awkward records.
+
+This catches problems early:
+
+- A field that is sometimes empty and breaks the layout.
+- A list that needs pagination the design did not anticipate.
+- A label that is translated or longer than expected.
+- A sort order that the interface never exposes.
+
+Once the shape is stable, the visual work is mostly mapping.
+
+## Ask questions in a form that can be answered
+
+"Does this look right?" invites a yes. "Should the filter persist when the user navigates back?" invites a decision.
+
+Good handoff questions are specific, bounded and include a recommendation:
+
+- "When the list is empty after filtering, should we show the reset action or the full catalogue?"
+- "The card title can run to three lines. Do we clamp at two and expose the full title on the detail page, or let the card grow?"
+- "Should the mobile menu lock background scroll?"
+
+Engineers who ask these questions early are not slowing the project down. They are preventing a second round of design after the build.
+
+## Keep an implementation note
+
+After the questions are answered, I keep a short record in the repository: decisions made, deviations from the design, and the reason. It does not need to be formal.
+
+This is the document the next developer reads when they wonder why the card clamps at two lines or why the mobile filter is a sheet instead of a sidebar. Without it, they will assume the build is wrong and "fix" it.
+
+## What good collaboration looks like
+
+The best handoffs I have worked with had three qualities:
+
+1. The designer knew which states were unresolved and said so.
+2. The engineer proposed behaviour instead of waiting for a pixel.
+3. Both agreed on what "done" meant before the build started.
+
+A handoff is not the end of design. It is the point where the design meets the content, the constraints and the browser — and where most of the real decisions get made.`
+  }
+]
+
+export const featuredPosts = posts.filter((post) => post.featured)
+
+export function getPost(slug: string) {
+  return posts.find((post) => post.slug === slug)
+}
+
+export function getAdjacentPosts(slug: string) {
+  const index = posts.findIndex((post) => post.slug === slug)
+  if (index === -1) return { previous: undefined, next: undefined }
+  return {
+    previous: posts[index - 1],
+    next: posts[index + 1]
+  }
+}
+
+export function formatDate(value: string) {
+  return new Intl.DateTimeFormat('en-GB', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric'
+  }).format(new Date(value))
+}
