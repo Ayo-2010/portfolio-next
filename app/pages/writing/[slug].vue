@@ -30,7 +30,8 @@ const postTones: Record<string, 'violet' | 'cyan' | 'coral' | 'amber'> = {
   'agile-framework-that-ships': 'amber',
   'component-driven-development': 'violet',
   'testing-frontend-with-real-users': 'cyan',
-  'design-tokens-as-decisions': 'violet'
+  'design-tokens-as-decisions': 'violet',
+  'accessibility-is-not-a-checklist': 'cyan'
 }
 const postTone = postTones[post.slug] ?? 'cyan'
 

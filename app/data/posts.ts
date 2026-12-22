@@ -887,6 +887,72 @@ Auto-generated token lists document the shape. They do not explain why a token e
 ## Tokens are a contract
 
 A design system is not a collection of components. It is a contract between design and code about what values exist, what they mean, and who is allowed to change them. Tokens make that contract legible.`
+  },
+  {
+    slug: 'accessibility-is-not-a-checklist',
+    title: 'Accessibility is not a checklist',
+    excerpt:
+      'An accessible interface is one someone can actually use, not one that passes an automated scan.',
+    category: 'Accessibility',
+    date: '2026-05-20',
+    readingTime: '6 min read',
+    coverAlt:
+      'Diagram of a webpage with a screen reader, keyboard focus ring, and colour contrast checker beside it.',
+    body: `Accessibility is not a checklist. Passing every rule in an automated audit does not mean a person can use your interface. It means your code avoids a known set of machine-detectable problems.
+
+## Automated scans catch the easy problems
+
+Axe, Lighthouse, and similar tools will tell you about missing alt text, low colour contrast, and empty buttons. Those are real problems, and they are worth fixing. But they are the surface layer.
+
+An automated scan cannot tell you whether:
+
+- A screen reader user can understand what a custom widget does.
+- A keyboard user can complete the primary task without getting stuck.
+- The reading order makes sense when the stylesheet is removed.
+- The error message tells someone what to do next.
+
+Those are human questions, and they need human answers.
+
+## Start with semantic HTML
+
+The strongest accessibility foundation is free: use the right element for the job.
+
+- A button that triggers an action should be a `<button>`, not a `<div>` with a click handler.
+- A link that navigates should be an `<a href>`, not a styled span.
+- A group of related options should be in a `<fieldset>` with a `<legend>`.
+- Headings should describe the content, not just look large.
+
+Semantic HTML gives you keyboard support, screen reader announcements, and focus behaviour for free. Recreating those with ARIA and JavaScript is possible, but it is also where bugs hide.
+
+## Focus is a feature, not a style
+
+Removing the focus outline because it "looks wrong" is one of the most common accessibility bugs. The outline is how a keyboard user knows where they are. If you remove it, replace it with something equally visible.
+
+Use `:focus-visible` so mouse users do not see a ring on every click, but keyboard users always do:
+
+```
+.button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+```
+
+And never hide focus behind an overflow container or a sticky header.
+
+## Test without a mouse
+
+Ten minutes of Tab, Shift+Tab, Enter, Space, and Escape will find more than an automated scan:
+
+- Can every interactive element be reached?
+- Does focus follow the visual order?
+- Does Escape close overlays?
+- Can you complete the main task without touching a mouse?
+
+If the answer to any of these is no, the interface is not accessible, regardless of what the audit says.
+
+## Accessibility is a practice, not a gate
+
+It is not something you check before launch. It is part of how you build: who you design for, what states you consider, and how you test. A checklist can remind you. It cannot replace the judgment of watching someone use your product.`
   }
 ]
 
