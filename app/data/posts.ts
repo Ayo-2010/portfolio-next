@@ -227,7 +227,7 @@ Focus states are not decoration. They are the difference between an interface th
     readingTime: '5 min read',
     coverAlt:
       'Diagram of a closed feedback loop connecting Input, State, View and Feedback around a single owner badge.',
-    body: `I am a 100-level Mechatronics Engineering student at FUTMinna. I am not a qualified engineer, and I am not going to pretend a first-year lab makes me one. But the way the course asks you to think about systems has changed how I write frontend code.
+    body: `I am a Mechatronics Engineering student at FUTMinna studying how software meets hardware. The way the course asks you to think about systems has changed how I write frontend code.
 
 The useful overlap is not hardware. It is feedback.
 
@@ -494,6 +494,399 @@ The best handoffs I have worked with had three qualities:
 3. Both agreed on what "done" meant before the build started.
 
 A handoff is not the end of design. It is the point where the design meets the content, the constraints and the browser — and where most of the real decisions get made.`
+  },
+  {
+    slug: 'robotics-from-software-to-hardware',
+    title: 'From software to hardware: what robotics teaches about interfaces',
+    excerpt:
+      'A robot moves because feedback is honest. The same is true of a frontend interface.',
+    category: 'Robotics',
+    date: '2026-12-01',
+    readingTime: '7 min read',
+    coverAlt:
+      'Diagram of a robot arm showing sensor input, controller logic, and actuator output forming a closed feedback loop.',
+    body: `I am a Mechatronics Engineering student at FUTMinna studying how software meets hardware. Robotics is where software meets physics, and the gap between the two is smaller than it looks.
+
+A robot moves because of feedback. A sensor measures the world, a controller decides what to do, and an actuator moves. If the sensor lies, the robot drives into a wall. If the controller keeps a stale copy of the measurement, it corrects the past instead of the present. If nothing observes the result, the system is open-loop — it might be working, or it might be humming against an obstacle while drawing current.
+
+Frontend interfaces fail in the same ways.
+
+## The interface is a control loop
+
+In a control system, you have:
+
+- **Sensor**: measures the current state.
+- **Controller**: compares the measured state to the desired state.
+- **Actuator**: acts on the difference.
+- **Feedback**: the result of the action, measured again.
+
+In a frontend:
+
+- **Sensor**: the user's click, the API response, the form input.
+- **Controller**: the component logic, the state update.
+- **Actuator**: the DOM re-render, the navigation, the toast.
+- **Feedback**: the visual change the user sees.
+
+The failure modes rhyme exactly:
+
+- The sensor reports a stale value, so the controller acts on the past.
+- The controller keeps a private copy of the measurement, and the copy drifts.
+- The actuator moves, but nothing observes the result.
+- The system oscillates because it reacts to its own output.
+
+Most UI bugs I have fixed are one of those four.
+
+## One source of truth
+
+In a lab, you do not keep two copies of a sensor reading and hope they agree. You name the instrument, you record the reading, and you treat the instrument as the owner of that fact.
+
+On the frontend, it is common to copy server data into local state "just for editing", then forget to reconcile after a failed save. Now you have two versions of the truth, and one of them is already wrong.
+
+Derive what can be derived. Store what must be stored. Make the boundary explicit. A form has draft state because the user is editing it. A list has server state because someone else owns it. A total is derived because it is arithmetic.
+
+## Hysteresis is a UI feature
+
+In control systems, hysteresis prevents a system from flipping endlessly around a threshold. A thermostat does not turn the heater on at 19.9°C and off at 20.0°C; it waits until the temperature crosses a band.
+
+Interfaces need the same idea:
+
+- Debounce a search input so it does not re-render on every keystroke.
+- Show a loading state for a minimum time so it does not flicker.
+- Do not close a menu the instant the pointer leaves it by one pixel.
+
+A button that submits on every keystroke is a system without hysteresis. The fix is rarely "make it faster". It is "decide when the state is allowed to change".
+
+## Failure modes deserve design time
+
+A lab report asks what happens when a sensor fails. A frontend review should ask the same:
+
+- What does this screen look like when the request fails?
+- What does it look like when the list is empty?
+- What happens if the user double-submits?
+- What if the content is three times longer than the mockup?
+- What if the network is slow but not dead?
+
+These are not edge cases. They are the normal operating conditions of a real product.
+
+## Feedback must be observable
+
+A motor that moves without a sensor is open-loop. It might work, or it might be pushing against a wall while drawing current. An interface that submits without showing the result is the same: the user cannot tell whether the action worked.
+
+Optimistic UI is legitimate, but it needs a visible reconciliation path. If the request fails, the interface has to say so and restore the previous state. Silent rollback is indistinguishable from a bug.
+
+## What I take from the course
+
+I am early in the programme, so the honest summary is this: it has made me more suspicious of hidden state and less impressed by complexity.
+
+The habits I carry into frontend work:
+
+- Name the inputs before writing the component.
+- Keep one owner for each fact.
+- Design the failure state before the success animation.
+- Make the result visible.
+- Prefer a stable system over a clever one.
+
+None of that requires a soldering iron. It requires the same question a control loop asks: what is actually happening, and how would I know?`
+  },
+  {
+    slug: 'iot-connected-devices-and-the-web',
+    title: 'IoT and the physical web: connecting devices without the complexity',
+    excerpt:
+      'Connected devices do not need an app for everything. A web interface can be the simplest control surface.',
+    category: 'IoT',
+    date: '2026-11-15',
+    readingTime: '6 min read',
+    coverAlt:
+      'Diagram of sensors and devices connecting to a web dashboard over a local network.',
+    body: `Connected devices do not need an app for everything. A thermostat, a sensor array, or a relay board can be controlled through a web interface, and often that is the simplest, most reliable option.
+
+The temptation in IoT is to build a custom mobile app for every device. It is also the most expensive mistake. An app requires an app store, a build pipeline, version management, and users who remember to update it. A web interface requires a browser, which every device already has.
+
+## Start with the network, not the interface
+
+Before thinking about buttons and screens, think about how the device talks. The usual choices:
+
+- **Local network**: The device exposes an endpoint on the same Wi-Fi. Fast, private, works without internet.
+- **Cloud bridge**: The device phones home, and the app talks to a server. Works remotely, but depends on a third party staying online.
+- **Direct**: Bluetooth or similar, one phone to one device. Simple, but not scalable.
+
+I prefer local-first where possible. A device on the local network should be controllable without leaving the house, without creating an account, and without an internet connection. Everything else is an optional layer on top.
+
+## The web as the control surface
+
+A web interface for an IoT device has clear advantages:
+
+- Zero installation. The user opens a URL or scans a QR code.
+- Works on any device with a browser — phone, laptop, tablet.
+- No app store review, no updates to push, no version skew.
+- Easy to embed in existing dashboards or home-automation systems.
+
+The trade-off is that the interface must be honest about connectivity. If the device is offline, the page should say so, not show stale data behind a disabled button.
+
+## State across the network
+
+IoT introduces latency and unreliability that a local web app does not have. The command you send might not arrive. The state you read might be seconds old. The device might reboot mid-request.
+
+Design for that:
+
+- Show the last known state, and mark it as stale when the connection drops.
+- Queue commands when offline, and replay them when the device returns.
+- Confirm actions with a visible change, not an assumption.
+- Never assume a toggle switch means the device has actually changed state until you hear back.
+
+## Security is part of the interface
+
+A device on the network is an attack surface. A web interface for it should:
+
+- Require authentication for anything that changes state.
+- Use HTTPS where possible, even locally (self-signed certificates are better than nothing).
+- Not expose credentials in frontend code.
+- Default to deny: if you are not sure a request is allowed, reject it.
+
+The interface is not just how the user controls the device. It is also the boundary that keeps the device safe.
+
+## Keep it boring
+
+The best IoT interface is the one the user forgets is there. The lights turn on. The sensor reads. The door locks. The web page is just the remote control, and it should be as unremarkable as one.`
+  },
+  {
+    slug: 'software-engineering-is-not-just-coding',
+    title: 'Software engineering is not just writing code',
+    excerpt:
+      'The code is the easy part. The decisions around it—testing, naming, boundaries, and failure—are the engineering.',
+    category: 'Engineering',
+    date: '2026-10-05',
+    readingTime: '8 min read',
+    coverAlt:
+      'Diagram of a codebase showing code, tests, documentation, and architecture as layers of a system.',
+    body: `The code is the easy part. Anyone can write a function that works on their machine. The engineering is everything around it: the tests, the boundaries, the naming, the failure handling, and the decision about whether to write the code at all.
+
+## Write less code
+
+The best line of code is the one you do not write. Every line is a liability: it needs to be read, understood, tested, maintained, and eventually deleted. Before writing a feature, ask whether it can be solved with configuration, with an existing component, or by saying no.
+
+When you do write code, write it for the person who will read it in six months. That person is probably you, and you will have forgotten why you wrote it.
+
+## Name for intent, not for shape
+
+\`function handleSubmit()\` tells me when it runs, not what it does. \`function registerUser()\` tells me what it does. Good names reduce the cognitive load of reading code.
+
+The same applies to variables, components, and files. \`data\` is a bad name. \`userProfile\` is better. \`isLoading\` is better than \`status\`. If a name needs a comment to explain it, the name is wrong.
+
+## Boundaries matter
+
+Code without boundaries is a ball of mud. Separate:
+
+- What fetches data from what displays it.
+- What validates input from what saves it.
+- What decides business rules from what renders UI.
+
+A component that fetches data, formats dates, checks permissions, and renders a button is doing four jobs. Split it. Each piece can be tested in isolation, and each piece can change without breaking the others.
+
+## Tests are not optional
+
+A test suite is not a gate you pass before deployment. It is a specification that runs itself. Write tests for:
+
+- The happy path.
+- The empty state.
+- The error state.
+- The boundary condition.
+
+If a test takes ten minutes to run, nobody will run it. Keep tests fast, focused, and isolated.
+
+## Failure is a feature
+
+Software fails. Networks drop, APIs change, users click buttons twice. The question is not whether it fails, but what happens when it does.
+
+Design the failure state before the success animation:
+
+- Show an error message that tells the user what to do next.
+- Retry transient failures with backoff.
+- Allow undo where possible.
+- Never leave the user wondering whether their action worked.
+
+## Engineering is a team sport
+
+Code is read more often than it is written. Write code that is easy to review, easy to test, and easy to delete. Document decisions, not just APIs. When in doubt, choose the simpler option. Complexity is easy to add and painful to remove.`
+  },
+  {
+    slug: 'agile-framework-that-ships',
+    title: 'An agile framework that actually ships',
+    excerpt:
+      'Agile works when the ceremonies serve the software, not the other way around.',
+    category: 'Process',
+    date: '2026-09-14',
+    readingTime: '7 min read',
+    coverAlt:
+      'Diagram of a sprint cycle showing planning, build, review, and retrospective as a continuous loop.',
+    body: `Agile works when the ceremonies serve the software, not the other way around. A stand-up is not a status report to a manager. A sprint is not a container for as many tickets as possible. A retrospective is not a meeting where nothing changes.
+
+## Start with the outcome
+
+Every sprint should begin with a question: what will be true at the end of this week that is not true now? Not "how many story points can we complete?" but "what can we ship, demonstrate, and learn from?"
+
+If the answer is nothing, the sprint is a ceremony without a purpose.
+
+## Plan in small slices
+
+A two-week sprint is a boundary, not a target. Break work into slices that can be finished in a day or two. A slice should be usable, testable, and reversible. If you cannot ship it, it is not a slice; it is a step toward one that might never arrive.
+
+## The board is the truth
+
+The task board should reflect reality, not optimism. A task in "in progress" means someone is actively working on it. A task in "done" means it is reviewed, tested, and merged. If the board does not match reality, it is decoration, not a tool.
+
+## Stand-ups are for surfacing blockers
+
+Three questions, answered quickly:
+
+- What did I finish yesterday?
+- What am I doing today?
+- What is blocking me?
+
+The stand-up is not for solving problems. It is for finding them. Solve them after the meeting, with the people who need to be in the room.
+
+## Retrospectives must change something
+
+A retrospective with no action items is a complaint session. Every retrospective should end with one or two concrete changes, owned by someone, revisited next time. If nothing changes, stop holding them.
+
+## Ship small, ship often
+
+A feature that sits in a branch for three weeks is a feature that cannot be found, cannot be tested by users, and cannot be rolled back if it is wrong. Ship small slices. Ship behind flags if necessary. But ship.
+
+## Agile is not a framework you follow
+
+It is a set of habits: small slices, frequent feedback, visible progress, and the willingness to change course. The ceremonies are optional. The habits are not.`
+  },
+  {
+    slug: 'component-driven-development',
+    title: 'Component-driven development without the over-engineering',
+    excerpt:
+      'Build small, compose often, and let the components earn their place in the library.',
+    category: 'Craft',
+    date: '2026-08-20',
+    readingTime: '6 min read',
+    coverAlt:
+      'Diagram of UI components arranged from small atoms to larger organisms, showing how composition builds interfaces.',
+    body: `Build small, compose often, and let the components earn their place in the library.
+
+## Start with the page
+
+Do not build a component library in advance. Build the page first. When you see the same pattern twice — a card, a button, a modal — extract it. When you see it three times, it belongs in the shared library.
+
+A component that has never been used twice is a guess, not a component.
+
+## Small components compose better
+
+A button should do one thing: trigger an action. It should not fetch data, validate forms, or route to a page. Those concerns belong elsewhere. A small component is easy to test, easy to style, and easy to reason about.
+
+Composition is how you build complexity. A form is composed of inputs, labels, and buttons. A page is composed of a header, a sidebar, and a content area. Each piece has one job.
+
+## Props should be explicit
+
+A component with eleven boolean props is not flexible; it is a component that has absorbed every argument its authors did not want to have. Prefer:
+
+- A small number of semantic variants — primary, secondary, quiet.
+- Slots for content that varies.
+- Composition for everything else.
+
+If a new requirement cannot be expressed without a new boolean, that is a design conversation, not a prop.
+
+## Document the boundary
+
+Every component should answer four questions:
+
+- What is this for?
+- When should I not use it?
+- What does it depend on?
+- What does it emit?
+
+A component without a documented boundary is a black box. Someone will use it wrong, and nobody will know why.
+
+## Patterns die, primitives stay
+
+Primitives are stable: a stack, a grid, a surface, a type style. Patterns are contextual: a pricing card, a project tile, a settings row. Patterns should be allowed to die when nobody uses them. Primitives should be boring and rarely change.`
+  },
+  {
+    slug: 'testing-frontend-with-real-users',
+    title: 'Testing frontend code with real users, not just snapshots',
+    excerpt:
+      'A passing test suite does not mean a working interface. Watch someone use it.',
+    category: 'Quality',
+    date: '2026-07-03',
+    readingTime: '7 min read',
+    coverAlt:
+      'Diagram of a test pyramid beside a person using a device, showing that real-user testing complements automated checks.',
+    body: `A passing test suite does not mean a working interface. It means your assertions passed. Watch someone use the product, and you will find what the tests missed.
+
+## Test the behaviour, not the implementation
+
+A test that clicks a button and checks that a function was called is testing implementation. A test that fills a form, submits it, and checks that a confirmation appears is testing behaviour. Behaviour survives refactors; implementation tests break when you rename a function.
+
+## The test pyramid, in practice
+
+- **Unit tests** for pure functions: formatting, validation, calculations. Fast, cheap, plentiful.
+- **Integration tests** for components that work together: a form and its submission handler.
+- **End-to-end tests** for the critical path: sign up, create a project, checkout. Slow, expensive, few.
+
+Most teams invert this. They write end-to-end tests for everything and wonder why the suite takes an hour to run.
+
+## Test the states, not just the happy path
+
+Every interactive component has more than one state:
+
+- Empty: no data, no results.
+- Loading: waiting for the network.
+- Error: the request failed.
+- Success: the data arrived.
+- Partial: some data is missing.
+
+Test all of them. The happy path is the easiest to imagine and the least likely to be what the user actually sees.
+
+## Real users find real problems
+
+Automated tests cannot find a button that is too small to tap on a phone, or a form that is confusing to someone who has never seen it before. Watch someone use the product for ten minutes. You will learn more than a thousand snapshots will tell you.
+
+## Keep tests fast
+
+If a test suite takes fifteen minutes to run, nobody will run it before pushing. If it takes thirty seconds, they will. Speed is a feature of your test suite.`
+  },
+  {
+    slug: 'design-tokens-as-decisions',
+    title: 'Design tokens as decisions, not decoration',
+    excerpt:
+      'A token is a named decision about intent. Everything else is just a value.',
+    category: 'Design Systems',
+    date: '2026-06-10',
+    readingTime: '6 min read',
+    coverAlt:
+      'Diagram of three token layers: primitive values feeding semantic tokens, which feed component tokens.',
+    body: `A token is a named decision about intent. Everything else is just a value.
+
+## Values rot, decisions last
+
+\`--blue-500: #635bff;\` is a fact about the present. The moment the brand shifts, the name becomes a lie. \`--color-accent: #635bff;\` is a decision: this is the accent colour. The value can change without changing the name.
+
+Name tokens by role, not by appearance:
+
+- \`--color-accent\`, not \`--color-blue-500\`
+- \`--space-inline-md\`, not \`--space-16\`
+- \`--radius-control\`, not \`--radius-8\`
+
+## Three layers
+
+1. **Primitives**: raw values. Colours, spacing, radii, font sizes. Stable, rarely change.
+2. **Semantic tokens**: intent. \`--color-text-primary\`, \`--color-surface-card\`. Reference primitives.
+3. **Component tokens**: specific to a component. \`--button-primary-bg\`. Reference semantic tokens.
+
+A component should consume component or semantic tokens, never primitives directly. When dark mode arrives, only the token values change; the component contract stays intact.
+
+## Document the decision
+
+Auto-generated token lists document the shape. They do not explain why a token exists, when to use it, or when not to. Keep a short note alongside each semantic token: what it is for, what it replaces, and what depends on it.
+
+## Tokens are a contract
+
+A design system is not a collection of components. It is a contract between design and code about what values exist, what they mean, and who is allowed to change them. Tokens make that contract legible.`
   }
 ]
 

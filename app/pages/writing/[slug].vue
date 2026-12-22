@@ -23,7 +23,14 @@ const postTones: Record<string, 'violet' | 'cyan' | 'coral' | 'amber'> = {
   'focus-states-are-not-decoration': 'cyan',
   'mechatronics-and-frontend-state': 'coral',
   'nuxt-on-a-3g-connection': 'amber',
-  'reading-a-design-handoff': 'violet'
+  'reading-a-design-handoff': 'violet',
+  'robotics-from-software-to-hardware': 'violet',
+  'iot-connected-devices-and-the-web': 'cyan',
+  'software-engineering-is-not-just-coding': 'violet',
+  'agile-framework-that-ships': 'amber',
+  'component-driven-development': 'violet',
+  'testing-frontend-with-real-users': 'cyan',
+  'design-tokens-as-decisions': 'violet'
 }
 const postTone = postTones[post.slug] ?? 'cyan'
 
