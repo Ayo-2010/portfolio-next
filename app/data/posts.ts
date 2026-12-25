@@ -917,25 +917,20 @@ Those are human questions, and they need human answers.
 
 The strongest accessibility foundation is free: use the right element for the job.
 
-- A button that triggers an action should be a `<button>`, not a `<div>` with a click handler.
-- A link that navigates should be an `<a href>`, not a styled span.
-- A group of related options should be in a `<fieldset>` with a `<legend>`.
+- A button that triggers an action should use the button element, not a div with a click handler.
+- A link that navigates should use an anchor element, not a styled span.
+- A group of related options should be in a fieldset element with a legend element.
 - Headings should describe the content, not just look large.
 
 Semantic HTML gives you keyboard support, screen reader announcements, and focus behaviour for free. Recreating those with ARIA and JavaScript is possible, but it is also where bugs hide.
 
 ## Focus is a feature, not a style
 
-Removing the focus outline because it "looks wrong" is one of the most common accessibility bugs. The outline is how a keyboard user knows where they are. If you remove it, replace it with something equally visible.
+Removing the focus outline because it looks wrong is one of the most common accessibility bugs. The outline is how a keyboard user knows where they are. If you remove it, replace it with something equally visible.
 
-Use `:focus-visible` so mouse users do not see a ring on every click, but keyboard users always do:
+Use the focus-visible pseudo-class so mouse users do not see a ring on every click, but keyboard users always do.
 
-```
-.button:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 3px;
-}
-```
+The focus-visible rule draws a visible ring only when the element is focused via keyboard. It works alongside the focus state to give keyboard users clear feedback without cluttering the experience for mouse users.
 
 And never hide focus behind an overflow container or a sticky header.
 
